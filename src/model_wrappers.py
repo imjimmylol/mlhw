@@ -7,6 +7,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
+from tqdm import tqdm
 
 
 class BaseModelWrapper(ABC):
@@ -64,7 +65,8 @@ class PyTorchModelWrapper(BaseModelWrapper):
                  epochs: int = 100,
                  device: str = 'cpu',
                  verbose: bool = True,
-                 early_stopping_patience: Optional[int] = None):
+                 early_stopping_patience: Optional[int] = None,
+                 weight_decay: float = 0.0):
         """
         Initialize PyTorch model wrapper.
 
@@ -77,6 +79,7 @@ class PyTorchModelWrapper(BaseModelWrapper):
             device: Device to train on ('cpu' or 'cuda')
             verbose: Whether to print training progress
             early_stopping_patience: If set, stop training if validation loss doesn't improve for this many epochs
+            weight_decay: L2 regularization weight decay (default: 0.0)
         """
         super().__init__(name)
         self.model = model.to(device)
@@ -86,6 +89,7 @@ class PyTorchModelWrapper(BaseModelWrapper):
         self.device = device
         self.verbose = verbose
         self.early_stopping_patience = early_stopping_patience
+        self.weight_decay = weight_decay
         self.history = {}
 
     def fit(self, X_train: np.ndarray, y_train: np.ndarray,
@@ -101,7 +105,7 @@ class PyTorchModelWrapper(BaseModelWrapper):
         train_loader = DataLoader(train_dataset, batch_size=self.batch_size, shuffle=True)
 
         # Setup optimizer and loss
-        optimizer = torch.optim.Adam(self.model.parameters(), lr=self.lr)
+        optimizer = torch.optim.Adam(self.model.parameters(), lr=self.lr, weight_decay=self.weight_decay)
         criterion = nn.MSELoss()
 
         # Training history
@@ -113,7 +117,10 @@ class PyTorchModelWrapper(BaseModelWrapper):
         patience_counter = 0
         best_model_state = None
 
-        for epoch in range(self.epochs):
+        # Create progress bar
+        epoch_iterator = tqdm(range(self.epochs), desc=f"Training {self.name}", disable=not self.verbose)
+
+        for epoch in epoch_iterator:
             # Training
             self.model.train()
             epoch_loss = 0.0
@@ -138,6 +145,13 @@ class PyTorchModelWrapper(BaseModelWrapper):
                     val_loss = criterion(val_outputs, y_val_t).item()
                     val_losses.append(val_loss)
 
+                # Update progress bar
+                epoch_iterator.set_postfix({
+                    'train_loss': f'{epoch_loss:.4f}',
+                    'val_loss': f'{val_loss:.4f}',
+                    'patience': f'{patience_counter}/{self.early_stopping_patience}' if self.early_stopping_patience else 'N/A'
+                })
+
                 # Early stopping check
                 if self.early_stopping_patience is not None:
                     if val_loss < best_val_loss:
@@ -149,14 +163,11 @@ class PyTorchModelWrapper(BaseModelWrapper):
                         patience_counter += 1
                         if patience_counter >= self.early_stopping_patience:
                             if self.verbose:
-                                print(f"Early stopping at epoch {epoch+1}")
+                                epoch_iterator.write(f"Early stopping at epoch {epoch+1}")
                             break
-
-                if self.verbose and (epoch + 1) % 10 == 0:
-                    print(f"Epoch {epoch+1}/{self.epochs} - Train Loss: {epoch_loss:.4f}, Val Loss: {val_loss:.4f}")
             else:
-                if self.verbose and (epoch + 1) % 10 == 0:
-                    print(f"Epoch {epoch+1}/{self.epochs} - Train Loss: {epoch_loss:.4f}")
+                # Update progress bar (no validation)
+                epoch_iterator.set_postfix({'train_loss': f'{epoch_loss:.4f}'})
 
         # Restore best model if early stopping was used
         if best_model_state is not None:
@@ -187,7 +198,8 @@ class PyTorchModelWrapper(BaseModelWrapper):
             'batch_size': self.batch_size,
             'epochs': self.epochs,
             'device': self.device,
-            'early_stopping_patience': self.early_stopping_patience
+            'early_stopping_patience': self.early_stopping_patience,
+            'weight_decay': self.weight_decay
         }
 
 

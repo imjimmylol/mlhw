@@ -18,7 +18,7 @@ import torch
 from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
 from sklearn.linear_model import Ridge, Lasso
 
-from mlp_family import SimpleRegressor, ResidualRegressor
+from mlp_family import SimpleRegressor, ResidualRegressor, PyramidRegressor, AttentionResidualRegressor, RegularizedResidualRegressor, BatchNormResidualRegressor
 from model_wrappers import PyTorchModelWrapper, SklearnModelWrapper
 from experiment_manager import ExperimentManager
 
@@ -139,6 +139,191 @@ def create_pytorch_models(input_dim, device, early_stopping_patience=10, batch_s
             device=device,
             verbose=False,
             early_stopping_patience=early_stopping_patience
+        )
+    )
+
+    # Pyramid Regressor (progressive narrowing: 128 -> 64 -> 32 -> 16)
+    models.append(
+        PyTorchModelWrapper(
+            name='PyramidRegressor_128',
+            model=PyramidRegressor(input_dim=input_dim, base_dim=128),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience
+        )
+    )
+
+    # Pyramid Regressor (smaller: 64 -> 32 -> 16 -> 8)
+    models.append(
+        PyTorchModelWrapper(
+            name='PyramidRegressor_64',
+            model=PyramidRegressor(input_dim=input_dim, base_dim=64),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience
+        )
+    )
+    models.append(
+        PyTorchModelWrapper(
+            name='PyramidRegressor_32',
+            model=PyramidRegressor(input_dim=input_dim, base_dim=32),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience
+        )
+    )
+    # Attention Residual Regressor (hidden_dim=32, 4 blocks)
+    models.append(
+        PyTorchModelWrapper(
+            name='AttentionResidualRegressor_32',
+            model=AttentionResidualRegressor(input_dim=input_dim, hidden_dim=32, n_blocks=4),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience
+        )
+    )
+
+    # Attention Residual Regressor (hidden_dim=64, 4 blocks)
+    models.append(
+        PyTorchModelWrapper(
+            name='AttentionResidualRegressor_64',
+            model=AttentionResidualRegressor(input_dim=input_dim, hidden_dim=64, n_blocks=4),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience
+        )
+    )
+
+    # Regularized Residual Regressor (dropout=0.3, L2=1e-4)
+    models.append(
+        PyTorchModelWrapper(
+            name='RegularizedResidualRegressor_dropout0.3',
+            model=RegularizedResidualRegressor(input_dim=input_dim, hidden_dim=32, n_blocks=4, dropout=0.3),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience,
+            weight_decay=1e-4
+        )
+    )
+
+    # Regularized Residual Regressor (dropout=0.4, L2=1e-4)
+    models.append(
+        PyTorchModelWrapper(
+            name='RegularizedResidualRegressor_dropout0.4',
+            model=RegularizedResidualRegressor(input_dim=input_dim, hidden_dim=32, n_blocks=4, dropout=0.4),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience,
+            weight_decay=1e-4
+        )
+    )
+
+    # Regularized Residual Regressor (dropout=0.5, L2=1e-4)
+    models.append(
+        PyTorchModelWrapper(
+            name='RegularizedResidualRegressor_dropout0.5',
+            model=RegularizedResidualRegressor(input_dim=input_dim, hidden_dim=32, n_blocks=4, dropout=0.5),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience,
+            weight_decay=1e-4
+        )
+    )
+
+    # Regularized Residual Regressor (hidden_dim=64, dropout=0.3, L2=1e-4)
+    models.append(
+        PyTorchModelWrapper(
+            name='RegularizedResidualRegressor_h64_dropout0.3',
+            model=RegularizedResidualRegressor(input_dim=input_dim, hidden_dim=64, n_blocks=4, dropout=0.3),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience,
+            weight_decay=1e-4
+        )
+    )
+
+    # BatchNorm Residual Regressor (hidden_dim=32, no dropout, no L2)
+    models.append(
+        PyTorchModelWrapper(
+            name='BatchNormResidualRegressor_32',
+            model=BatchNormResidualRegressor(input_dim=input_dim, hidden_dim=32, n_blocks=4),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience
+        )
+    )
+
+    # BatchNorm Residual Regressor (hidden_dim=32, no dropout, with L2)
+    models.append(
+        PyTorchModelWrapper(
+            name='BatchNormResidualRegressor_32_L2',
+            model=BatchNormResidualRegressor(input_dim=input_dim, hidden_dim=32, n_blocks=4),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience,
+            weight_decay=1e-4
+        )
+    )
+
+    # BatchNorm Residual Regressor (hidden_dim=64, no dropout, no L2)
+    models.append(
+        PyTorchModelWrapper(
+            name='BatchNormResidualRegressor_64',
+            model=BatchNormResidualRegressor(input_dim=input_dim, hidden_dim=64, n_blocks=4),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience
+        )
+    )
+
+    # BatchNorm Residual Regressor (hidden_dim=64, no dropout, with L2)
+    models.append(
+        PyTorchModelWrapper(
+            name='BatchNormResidualRegressor_64_L2',
+            model=BatchNormResidualRegressor(input_dim=input_dim, hidden_dim=64, n_blocks=4),
+            lr=0.001,
+            batch_size=batch_size,
+            epochs=100,
+            device=device,
+            verbose=False,
+            early_stopping_patience=early_stopping_patience,
+            weight_decay=1e-4
         )
     )
 
