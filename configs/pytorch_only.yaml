@@ -1,0 +1,66 @@
+# PyTorch models only configuration
+
+experiment:
+  data_path: "data/task3_train.csv"
+  test_size: 0.2
+  random_state: 42
+  results_dir: "results"
+
+training:
+  early_stopping_patience: 1
+  batch_size: 256
+  epochs: 100
+  lr: 0.001
+
+# All PyTorch models (same as default)
+pytorch_models:
+  - name: "SimpleRegressor_64"
+    type: "SimpleRegressor"
+    params:
+      hidden_dim: 64
+
+  - name: "SimpleRegressor_128"
+    type: "SimpleRegressor"
+    params:
+      hidden_dim: 128
+
+  - name: "ResidualRegressor_2blocks_hidden32"
+    type: "ResidualRegressor"
+    params:
+      hidden_dim: 32
+      n_blocks: 2
+
+  - name: "ResidualRegressor_4blocks_hidden64"
+    type: "ResidualRegressor"
+    params:
+      hidden_dim: 64
+      n_blocks: 4
+
+  - name: "PyramidRegressor_128"
+    type: "PyramidRegressor"
+    params:
+      base_dim: 128
+
+  - name: "AttentionResidualRegressor_64"
+    type: "AttentionResidualRegressor"
+    params:
+      hidden_dim: 64
+      n_blocks: 4
+
+  - name: "RegularizedResidualRegressor_dropout0.3"
+    type: "RegularizedResidualRegressor"
+    params:
+      hidden_dim: 32
+      n_blocks: 4
+      dropout: 0.3
+    training:
+      weight_decay: 0.0001
+
+  - name: "BatchNormResidualRegressor_64"
+    type: "BatchNormResidualRegressor"
+    params:
+      hidden_dim: 64
+      n_blocks: 4
+
+# No sklearn models
+sklearn_models: []

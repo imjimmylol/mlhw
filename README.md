@@ -22,6 +22,9 @@ python run_comparison.py --quick
 # Only PyTorch models
 python run_comparison.py --pytorch-only
 
+# Current best fal RMSE
+python run_comparison.py --batch-size 64 --early-stopping-patience 30 --pytorch-only 
+
 # Only scikit-learn models
 python run_comparison.py --sklearn-only
 ```

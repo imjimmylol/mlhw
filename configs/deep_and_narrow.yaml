@@ -1,0 +1,68 @@
+# PyTorch models only configuration
+
+experiment:
+  data_path: "data/task3_train.csv"
+  test_size: 0.2
+  random_state: 42
+  results_dir: "results"
+
+training:
+  early_stopping_patience: 50
+  batch_size: 64
+  epochs: 200
+  lr: 0.001
+  verbose: true  # Show tqdm progress bars during training
+
+# All PyTorch models (same as default)
+pytorch_models:
+
+  - name: "ResidualRegressor_4blocks_hidden32"
+    type: "ResidualRegressor"
+    params:
+      hidden_dim: 32
+      n_blocks: 4
+
+  - name: "ResidualRegressor_4blocks_hidden16"
+    type: "ResidualRegressor"
+    params:
+      hidden_dim: 16
+      n_blocks: 4
+
+  - name: "ResidualRegressor_4blocks_hidden8"
+    type: "ResidualRegressor"
+    params:
+      hidden_dim: 8
+      n_blocks: 4
+
+  - name: "ResidualRegressor_4blocks_hidden4"
+    type: "ResidualRegressor"
+    params:
+      hidden_dim: 4
+      n_blocks: 4
+
+  - name: "ResidualRegressor_6blocks_hidden32"
+    type: "ResidualRegressor"
+    params:
+      hidden_dim: 32
+      n_blocks: 6
+
+  - name: "ResidualRegressor_6blocks_hidden16"
+    type: "ResidualRegressor"
+    params:
+      hidden_dim: 16
+      n_blocks: 6
+
+  - name: "ResidualRegressor_6blocks_hidden8"
+    type: "ResidualRegressor"
+    params:
+      hidden_dim: 8
+      n_blocks: 6
+
+  - name: "ResidualRegressor_6blocks_hidden4"
+    type: "ResidualRegressor"
+    params:
+      hidden_dim: 4
+      n_blocks: 6
+
+# No sklearn models
+sklearn_models: []

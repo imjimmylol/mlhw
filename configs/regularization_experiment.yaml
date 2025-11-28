@@ -1,0 +1,97 @@
+# Regularization experiment configuration
+# Testing regularized models to combat overfitting observed in deep_and_narrow experiments
+
+experiment:
+  data_path: "data/task3_train.csv"
+  test_size: 0.2
+  random_state: 42
+  results_dir: "results"
+
+training:
+  early_stopping_patience: 50
+  batch_size: 64
+  epochs: 500
+  lr: 0.0005
+  weight_decay: 0.01  # L2 regularization for all models
+  verbose: true
+
+# Regularized PyTorch models
+pytorch_models:
+
+  # RegularizedResidualRegressor with varying dropout rates
+  - name: "RegularizedResidual_4blocks_hidden32_dropout0.1"
+    type: "RegularizedResidualRegressor"
+    params:
+      hidden_dim: 32
+      n_blocks: 4
+      dropout: 0.1
+
+  - name: "RegularizedResidual_4blocks_hidden32_dropout0.2"
+    type: "RegularizedResidualRegressor"
+    params:
+      hidden_dim: 32
+      n_blocks: 4
+      dropout: 0.2
+
+  - name: "RegularizedResidual_4blocks_hidden32_dropout0.3"
+    type: "RegularizedResidualRegressor"
+    params:
+      hidden_dim: 32
+      n_blocks: 4
+      dropout: 0.3
+
+  - name: "RegularizedResidual_6blocks_hidden16_dropout0.1"
+    type: "RegularizedResidualRegressor"
+    params:
+      hidden_dim: 16
+      n_blocks: 6
+      dropout: 0.1
+
+  - name: "RegularizedResidual_6blocks_hidden16_dropout0.2"
+    type: "RegularizedResidualRegressor"
+    params:
+      hidden_dim: 16
+      n_blocks: 6
+      dropout: 0.2
+
+  - name: "RegularizedResidual_6blocks_hidden16_dropout0.3"
+    type: "RegularizedResidualRegressor"
+    params:
+      hidden_dim: 16
+      n_blocks: 6
+      dropout: 0.3
+
+  # BatchNormResidualRegressor for comparison
+  - name: "BatchNormResidual_4blocks_hidden32"
+    type: "BatchNormResidualRegressor"
+    params:
+      hidden_dim: 32
+      n_blocks: 4
+
+  - name: "BatchNormResidual_6blocks_hidden16"
+    type: "BatchNormResidualRegressor"
+    params:
+      hidden_dim: 16
+      n_blocks: 6
+
+  - name: "BatchNormResidual_4blocks_hidden16"
+    type: "BatchNormResidualRegressor"
+    params:
+      hidden_dim: 16
+      n_blocks: 4
+
+  # AttentionResidualRegressor
+  - name: "AttentionResidual_4blocks_hidden32"
+    type: "AttentionResidualRegressor"
+    params:
+      hidden_dim: 32
+      n_blocks: 4
+
+  - name: "AttentionResidual_4blocks_hidden16"
+    type: "AttentionResidualRegressor"
+    params:
+      hidden_dim: 16
+      n_blocks: 4
+
+# No sklearn models
+sklearn_models: []
